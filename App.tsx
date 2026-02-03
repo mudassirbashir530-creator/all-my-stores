@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { 
   LayoutDashboard, 
@@ -23,7 +22,7 @@ import {
 } from 'lucide-react';
 import { GoogleGenAI } from "@google/genai";
 
-// --- TYPES ---
+// --- TYPES & INTERFACES ---
 export interface Order {
   id: string;
   customer: string;
@@ -39,7 +38,7 @@ export enum SidebarItem {
   AITools = 'ai-tools'
 }
 
-// --- CONSTANTS ---
+// --- CONSTANTS & REAL KEYS ---
 export const DARAZ_CONFIG = {
   APP_KEY: '504902',
   APP_SECRET: 'mGcmzUZJKRvA6FJ0oGLW5FnnaEM43yMq',
@@ -61,7 +60,7 @@ const MOCK_STATS = {
   returnedItems: 3
 };
 
-// --- AI SERVICES ---
+// --- GEMINI SERVICE ---
 const geminiService = {
   async generateProductDescription(productName: string): Promise<string> {
     try {
@@ -92,7 +91,7 @@ const geminiService = {
   }
 };
 
-// --- SUB-COMPONENTS ---
+// --- COMPONENTS ---
 
 const Sidebar: React.FC<{ activeItem: SidebarItem; onNavigate: (item: SidebarItem) => void; onLogout: () => void; }> = ({ activeItem, onNavigate, onLogout }) => {
   const menuItems = [
@@ -180,9 +179,12 @@ const LandingPage: React.FC<{ onSkip: () => void }> = ({ onSkip }) => {
                 Connect Daraz Store <ArrowRight size={20} />
               </button>
               <div className="relative"><div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-200"></div></div><div className="relative flex justify-center text-sm"><span className="px-4 bg-transparent text-slate-400 font-medium uppercase tracking-widest">or</span></div></div>
-              <button onClick={onSkip} className="w-full bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50 py-4 px-6 rounded-2xl font-bold text-lg border border-slate-200 transition-all">Skip to Demo Mode</button>
+              <button onClick={onSkip} className="w-full bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50 py-4 px-6 rounded-2xl font-bold text-lg border border-slate-200 transition-all">Skip to Dashboard</button>
             </div>
-            <p className="text-xs text-slate-400">App Key: {DARAZ_CONFIG.APP_KEY} | App Secret: ••••••••</p>
+            <p className="text-[10px] text-slate-400 mt-4 leading-tight">
+              App ID: {DARAZ_CONFIG.APP_KEY}<br/>
+              Redirect: {DARAZ_CONFIG.CALLBACK_URL}
+            </p>
           </div>
         </div>
       </div>
@@ -192,29 +194,35 @@ const LandingPage: React.FC<{ onSkip: () => void }> = ({ onSkip }) => {
 
 const DashboardView: React.FC = () => {
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 animate-in fade-in duration-500">
       <header className="flex justify-between items-end">
         <div>
           <h1 className="text-3xl font-extrabold text-slate-900">Store Overview</h1>
-          <p className="text-slate-500 font-medium">Good morning! Here's what's happening today.</p>
+          <p className="text-slate-500 font-medium">Good morning! Here's your store's performance.</p>
         </div>
         <button className="bg-white border border-slate-200 px-4 py-2.5 rounded-xl text-slate-600 font-semibold text-sm hover:bg-slate-50 transition-colors flex items-center gap-2">
           View Analytics <ExternalLink size={16} />
         </button>
       </header>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
-          <TrendingUp className="text-green-600 mb-4" size={24} />
+        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow">
+          <div className="p-3 bg-green-50 text-green-600 rounded-2xl w-fit mb-4">
+            <TrendingUp size={24} />
+          </div>
           <h3 className="text-slate-500 text-sm font-semibold uppercase tracking-wider">Total Revenue</h3>
           <p className="text-3xl font-bold text-slate-900 mt-1">PKR {MOCK_STATS.revenue.toLocaleString()}</p>
         </div>
-        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
-          <Clock className="text-indigo-600 mb-4" size={24} />
+        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow">
+          <div className="p-3 bg-indigo-50 text-indigo-600 rounded-2xl w-fit mb-4">
+            <Clock size={24} />
+          </div>
           <h3 className="text-slate-500 text-sm font-semibold uppercase tracking-wider">Pending Orders</h3>
           <p className="text-3xl font-bold text-slate-900 mt-1">{MOCK_STATS.pendingOrders}</p>
         </div>
-        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
-          <RotateCcw className="text-red-600 mb-4" size={24} />
+        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow">
+          <div className="p-3 bg-red-50 text-red-600 rounded-2xl w-fit mb-4">
+            <RotateCcw size={24} />
+          </div>
           <h3 className="text-slate-500 text-sm font-semibold uppercase tracking-wider">Returned Items</h3>
           <p className="text-3xl font-bold text-slate-900 mt-1">{MOCK_STATS.returnedItems}</p>
         </div>
@@ -229,22 +237,28 @@ const DashboardView: React.FC = () => {
                 <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest">Customer</th>
                 <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest">Status</th>
                 <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest">Amount</th>
-                <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest">Action</th>
+                <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest text-center">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50">
               {MOCK_ORDERS.map((o) => (
-                <tr key={o.id} className="hover:bg-slate-50/50">
+                <tr key={o.id} className="hover:bg-slate-50/50 group transition-colors">
                   <td className="px-6 py-4 font-bold text-slate-700">{o.id}</td>
                   <td className="px-6 py-4 font-medium text-slate-600">{o.customer}</td>
                   <td className="px-6 py-4">
-                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${o.status === 'Delivered' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
+                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${
+                      o.status === 'Delivered' ? 'bg-green-100 text-green-700' : 
+                      o.status === 'Returned' ? 'bg-red-100 text-red-700' :
+                      'bg-amber-100 text-amber-700'
+                    }`}>
                       {o.status}
                     </span>
                   </td>
                   <td className="px-6 py-4 font-bold text-slate-900">PKR {o.amount}</td>
-                  <td className="px-6 py-4">
-                    <button className="p-2 text-slate-400 hover:text-indigo-600"><Printer size={18} /></button>
+                  <td className="px-6 py-4 text-center">
+                    <button className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all">
+                      <Printer size={18} />
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -266,36 +280,79 @@ const AIToolsView: React.FC = () => {
   const handleGenerate = async () => {
     if (!input.trim()) return;
     setLoading(true);
-    const res = activeTab === 'desc' ? await geminiService.generateProductDescription(input) : await geminiService.generateReviewResponse(input);
+    const res = activeTab === 'desc' 
+      ? await geminiService.generateProductDescription(input) 
+      : await geminiService.generateReviewResponse(input);
     setOutput(res);
     setLoading(false);
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
+    <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500">
       <header>
         <h1 className="text-3xl font-extrabold text-slate-900">AI Selling Assistant</h1>
-        <p className="text-slate-500 font-medium">Generate descriptions and replies in seconds.</p>
+        <p className="text-slate-500 font-medium">Generate descriptions and replies powered by Gemini 3 Flash.</p>
       </header>
       <div className="flex gap-2 p-1.5 bg-slate-100 rounded-2xl w-fit">
-        <button onClick={() => { setActiveTab('desc'); setOutput(''); setInput(''); }} className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${activeTab === 'desc' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500'}`}>Description</button>
-        <button onClick={() => { setActiveTab('review'); setOutput(''); setInput(''); }} className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${activeTab === 'review' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500'}`}>Review Reply</button>
+        <button 
+          onClick={() => { setActiveTab('desc'); setOutput(''); setInput(''); }} 
+          className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${activeTab === 'desc' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+        >
+          Product Description
+        </button>
+        <button 
+          onClick={() => { setActiveTab('review'); setOutput(''); setInput(''); }} 
+          className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${activeTab === 'review' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+        >
+          Review Reply
+        </button>
       </div>
-      <div className="grid md:grid-cols-2 gap-8">
+      <div className="grid md:grid-cols-2 gap-8 items-start">
         <div className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm space-y-6">
-          <textarea
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder={activeTab === 'desc' ? 'Product name...' : 'Customer review...'}
-            className="w-full h-40 p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none"
-          />
-          <button onClick={handleGenerate} disabled={loading || !input.trim()} className="w-full bg-indigo-600 text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2">
-            {loading ? <Loader2 className="animate-spin" /> : <Send size={20} />} Generate
+          <div className="space-y-4">
+            <h3 className="font-bold text-slate-900">{activeTab === 'desc' ? 'Product Name' : 'Paste Review'}</h3>
+            <textarea
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={activeTab === 'desc' ? 'e.g. Noise Cancelling Wireless Headphones' : 'Customer wrote...'}
+              className="w-full h-40 p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none text-slate-700 font-medium"
+            />
+          </div>
+          <button 
+            onClick={handleGenerate} 
+            disabled={loading || !input.trim()} 
+            className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all shadow-lg shadow-indigo-100"
+          >
+            {loading ? <Loader2 className="animate-spin" size={20} /> : <Send size={20} />}
+            Generate Result
           </button>
         </div>
         <div className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm min-h-[400px] flex flex-col">
-          <div className="flex justify-between items-center mb-4"><h3 className="font-bold">Result</h3>{output && <button onClick={() => {navigator.clipboard.writeText(output); setCopied(true); setTimeout(() => setCopied(false), 2000)}} className="text-indigo-600 text-sm font-bold">{copied ? 'Copied!' : 'Copy'}</button>}</div>
-          <div className="flex-1 bg-slate-50 p-6 rounded-2xl text-slate-700 whitespace-pre-wrap">{loading ? 'Thinking...' : output || 'Results will appear here.'}</div>
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="font-bold text-slate-900">Generated AI Response</h3>
+            {output && (
+              <button 
+                onClick={() => { navigator.clipboard.writeText(output); setCopied(true); setTimeout(() => setCopied(false), 2000); }} 
+                className="text-indigo-600 text-sm font-bold flex items-center gap-1.5 hover:bg-indigo-50 px-3 py-1.5 rounded-lg"
+              >
+                {copied ? <Check size={16} /> : <Copy size={16} />}
+                {copied ? 'Copied' : 'Copy'}
+              </button>
+            )}
+          </div>
+          <div className="flex-1 bg-slate-50 p-6 rounded-2xl text-slate-700 whitespace-pre-wrap leading-relaxed">
+            {loading ? (
+              <div className="h-full flex flex-col items-center justify-center text-slate-400">
+                <Loader2 className="animate-spin mb-4" size={32} />
+                <p>AI is crafting the perfect text...</p>
+              </div>
+            ) : output || (
+              <div className="h-full flex flex-col items-center justify-center text-slate-300">
+                <Sparkles size={32} className="mb-4" />
+                <p>Output will appear here</p>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>
@@ -309,25 +366,48 @@ const App: React.FC = () => {
   const [activeItem, setActiveItem] = useState<SidebarItem>(SidebarItem.Dashboard);
 
   useEffect(() => {
-    if (localStorage.getItem('demo-session') === 'active') setIsLoggedIn(true);
+    if (localStorage.getItem('ams-demo-session') === 'active') {
+      setIsLoggedIn(true);
+    }
   }, []);
 
+  const handleLogin = () => {
+    localStorage.setItem('ams-demo-session', 'active');
+    setIsLoggedIn(true);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('ams-demo-session');
+    setIsLoggedIn(false);
+  };
+
   if (!isLoggedIn) {
-    return <LandingPage onSkip={() => { localStorage.setItem('demo-session', 'active'); setIsLoggedIn(true); }} />;
+    return <LandingPage onSkip={handleLogin} />;
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
-      <Sidebar activeItem={activeItem} onNavigate={setActiveItem} onLogout={() => { localStorage.removeItem('demo-session'); setIsLoggedIn(false); }} />
-      <main className="flex-1 ml-64 p-8">
-        {activeItem === SidebarItem.Dashboard && <DashboardView />}
-        {activeItem === SidebarItem.AITools && <AIToolsView />}
-        {(activeItem === SidebarItem.Orders || activeItem === SidebarItem.Inventory) && (
-          <div className="flex flex-col items-center justify-center h-[60vh] text-slate-400 space-y-4">
-            <h2 className="text-xl font-bold text-slate-600">Module Coming Soon</h2>
-            <p>Direct Daraz API integration in progress.</p>
-          </div>
-        )}
+    <div className="flex min-h-screen bg-slate-50 font-['Inter']">
+      <Sidebar 
+        activeItem={activeItem} 
+        onNavigate={setActiveItem} 
+        onLogout={handleLogout} 
+      />
+      <main className="flex-1 ml-64 p-8 min-h-screen">
+        <div className="max-w-7xl mx-auto">
+          {activeItem === SidebarItem.Dashboard && <DashboardView />}
+          {activeItem === SidebarItem.AITools && <AIToolsView />}
+          {(activeItem === SidebarItem.Orders || activeItem === SidebarItem.Inventory) && (
+            <div className="flex flex-col items-center justify-center h-[70vh] text-slate-400 space-y-6 animate-in zoom-in duration-300">
+              <div className="w-20 h-20 bg-slate-100 rounded-3xl flex items-center justify-center text-3xl">
+                {activeItem === SidebarItem.Orders ? '🛒' : '📦'}
+              </div>
+              <div className="text-center space-y-2">
+                <h2 className="text-2xl font-bold text-slate-700">Module Under Construction</h2>
+                <p className="max-w-sm">We are integrating Daraz Product and Order APIs. This feature will be available in the next update.</p>
+              </div>
+            </div>
+          )}
+        </div>
       </main>
     </div>
   );
