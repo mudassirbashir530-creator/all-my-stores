@@ -1,0 +1,8 @@
+{
+  "name": "All My Stores",
+  "description": "A production-ready SaaS dashboard for Daraz sellers featuring AI-powered product description generation and review responses.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
